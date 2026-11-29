@@ -114,14 +114,22 @@
   function say(el, text, ok){ el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); }
   function slug(name){ return name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, ""); }
 
-  /* Shrinks photos before upload: longest side <= 1800px, JPEG ~82%.
-     PNGs stay PNG (logos need transparency) but are resized too.
-     SVG/GIF and anything the browser can't decode go up untouched. */
-  var MAX_SIDE = 1800;
+  /* Prepares photos before upload: longest side <= 2800px (sharp on large and
+     retina screens, even when a portrait photo fills a wide collage tile),
+     JPEG ~86%. PNGs stay PNG (logos need transparency) but are resized too.
+     Any other photo the browser can open (e.g. iPhone HEIC on Safari) becomes
+     a JPEG, since most browsers can't show HEIC; one it can't open is refused
+     with a clear message instead of going up unreadable. SVG/GIF go up as is. */
+  var MAX_SIDE = 2800;
+  function isHeic(file){ return /hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name); }
   function compress(file){
     var type = file.type;
-    if (type !== "image/jpeg" && type !== "image/png" && type !== "image/webp") return Promise.resolve(file);
-    return createImageBitmap(file, { imageOrientation: "from-image" }).then(function(bmp){
+    if (type === "image/svg+xml" || type === "image/gif") return Promise.resolve(file);
+    return createImageBitmap(file, { imageOrientation: "from-image" }).catch(function(){
+      if (isHeic(file)) throw new Error("\"" + file.name + "\" está en formato HEIC (iPhone) y este navegador no puede leerlo. Exportala como JPG (o en el iPhone: Ajustes → Cámara → Formatos → Más compatible) y subila de nuevo.");
+      return null;
+    }).then(function(bmp){
+      if (!bmp) return file;
       var scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
       var w = Math.round(bmp.width * scale), hgt = Math.round(bmp.height * scale);
       var canvas = document.createElement("canvas");
@@ -131,12 +139,13 @@
       return new Promise(function(resolve){
         canvas.toBlob(function(blob){
           /* keep the original if we somehow made it bigger */
-          if (!blob || (scale === 1 && blob.size >= file.size)) return resolve(file);
+          var standard = type === "image/jpeg" || type === "image/png" || type === "image/webp";
+          if (!blob || (standard && scale === 1 && blob.size >= file.size)) return resolve(file);
           var ext = outType === "image/png" ? ".png" : ".jpg";
           resolve(new File([blob], file.name.replace(/\.[^.]+$/, "") + ext, { type: outType }));
-        }, outType, 0.82);
+        }, outType, 0.86);
       });
-    }).catch(function(){ return file; });
+    });
   }
 
   /* Footer logos: recolor to the footer cream (#FDFAF5), trim the empty

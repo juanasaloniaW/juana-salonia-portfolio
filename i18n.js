@@ -17,7 +17,7 @@
     "Get in touch": "Contáctame", "Get in touch →": "Contáctame →",
 
     /* home */
-    "Digital Production & Creative Assistance": "Producción digital y asistencia creativa",
+    "Digital Production & Creative Strategy": "Producción digital y estrategia creativa",
     "I help teams, projects and creative experiences run smoothly.": "Ayudo a que equipos, proyectos y experiencias creativas funcionen sin fricciones.",
     "See my work": "Ver mi trabajo", "Let's work together →": "Trabajemos juntos →",
     "About Me": "Sobre mí", "Get to know me →": "Conóceme →",
@@ -35,14 +35,14 @@
 
     /* services */
     "02 / Services": "02 / Servicios", "Different worlds,": "Distintos mundos,", "one way of working.": "una forma de trabajar.",
-    "Not sure exactly what you need? That's fine — these worlds tend to overlap. Here's what each one covers.":
-      "¿No estás seguro de lo que necesitas? No pasa nada: estos mundos suelen superponerse. Esto es lo que cubre cada uno.",
+    "Different projects, different needs. I bring together creativity, strategy and organization to turn ideas into reality.":
+      "Distintos proyectos, distintas necesidades. Combino creatividad, estrategia y organización para transformar ideas en realidad.",
     "See related work →": "Ver trabajos relacionados →", "Ready to start?": "¿Listo para empezar?", "See it in action →": "Míralo en acción →",
 
     /* work */
     "03 / Selected Work": "03 / Trabajos seleccionados", "The living": "El archivo", "archive.": "vivo.",
-    "Every project, told as a story rather than a client list. New work gets added here as it happens.":
-      "Cada proyecto, contado como una historia y no como una lista de clientes. El trabajo nuevo se agrega aquí a medida que sucede.",
+    "A growing collection of projects, collaborations and experiences across different industries, countries and creative worlds. Each one tells a little more about what I do and how I work.":
+      "Una colección en constante crecimiento de proyectos, colaboraciones y experiencias en distintas industrias, países y universos creativos. Cada uno cuenta un poco más sobre lo que hago y mi forma de trabajar.",
     "Filter projects by category": "Filtrar proyectos por categoría",
     "All": "Todos", "Podcast": "Podcast", "Events": "Eventos", "Travel": "Viajes", "Content": "Contenido", "Speaking": "Charlas",
 
@@ -70,19 +70,19 @@
     "Skip to content": "Saltar al contenido", "Pause": "Pausar", "Play": "Reproducir",
     "Previous photo": "Foto anterior", "Next photo": "Foto siguiente",
     "Previous project": "Trabajo anterior", "Next project": "Trabajo siguiente",
-    "Can't find what you're looking for? Let's talk, find the right solution together and make your idea happen.":
+    "Have something different in mind? I'd love to hear about it. Let's figure out how to make it happen together.":
       "¿No encontrás lo que estás buscando? Charlemos, pensemos juntos la solución y hagamos tu idea realidad.",
     "(opens in a new tab)": "(se abre en una pestaña nueva)",
-    "Juana Salonia — Digital Production & Creative Assistance": "Juana Salonia — Producción digital y asistencia creativa",
+    "Juana Salonia — Digital Production & Creative Strategy": "Juana Salonia — Producción digital y estrategia creativa",
 
     /* contact form */
     "Send a message": "Envía un mensaje", "Name": "Nombre", "What are you looking for?": "¿Qué buscas?", "Message": "Mensaje",
     "LinkedIn & content": "LinkedIn y contenido", "A project or event": "Un proyecto o evento", "Something else": "Otra cosa",
     "Send message": "Enviar mensaje", "Sending…": "Enviando…",
     "Your details are only used to reply to your message.": "Tus datos solo se usan para responder tu consulta.",
-    "Thanks for reaching out!": "¡Gracias por escribir!",
-    "Your message has been received.": "Tu mensaje fue recibido.",
-    "Juana or her team will get back to you soon.": "Juana o su equipo se van a comunicar con vos a la brevedad.",
+    "Thanks for reaching out!": "¡Gracias por escribirme!",
+    "I'll get back to you as soon as possible. Looking forward to hearing more about your project!":
+      "En breve te respondo. ¡Qué lindo poder conocer tu idea y ver qué podemos hacer juntos!",
     "Back to home": "Volver al inicio", "Send another message →": "Enviar otro mensaje →",
     "Please fill in your name, a valid email and a message.": "Completa tu nombre, un email válido y un mensaje.",
     "Something went wrong. Please try again or email directly.": "Algo salió mal. Inténtalo de nuevo o escribe directamente por email.",
@@ -102,7 +102,7 @@
   };
 
   var TITLES = {
-    "Juana Salonia | Digital Production & Creative Assistance": "Juana Salonia | Producción digital y asistencia creativa",
+    "Juana Salonia | Digital Production & Creative Strategy": "Juana Salonia | Producción digital y estrategia creativa",
     "About Me | Juana Salonia": "Sobre mí | Juana Salonia",
     "Services | Juana Salonia": "Servicios | Juana Salonia",
     "Selected Work | Juana Salonia": "Trabajos seleccionados | Juana Salonia",
