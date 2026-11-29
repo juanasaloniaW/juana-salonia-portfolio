@@ -94,7 +94,6 @@
       { k: "school_es", l: "Universidad (Español)", t: "text" },
       { k: "about_photos", l: "Fotos del carrusel", t: "gallery", hint: "Se muestran en este orden. Mejor fotos verticales." } ] },
     { group: "Contacto", fields: [
-      { k: "email", l: "Email", t: "text" },
       { k: "linkedin", l: "LinkedIn (URL completa)", t: "text" },
       { k: "whatsapp_channel", l: "Canal de WhatsApp (URL completa)", t: "text", hint: "El canal de búsquedas laborales. Aparece en la página de Contact." } ] }
   ];
@@ -134,8 +133,16 @@
       var w = Math.round(bmp.width * scale), hgt = Math.round(bmp.height * scale);
       var canvas = document.createElement("canvas");
       canvas.width = w; canvas.height = hgt;
-      canvas.getContext("2d").drawImage(bmp, 0, 0, w, hgt);
-      var outType = type === "image/png" ? "image/png" : "image/jpeg";
+      var ctx2 = canvas.getContext("2d");
+      ctx2.drawImage(bmp, 0, 0, w, hgt);
+      /* a PNG with no transparency is a photo (often a screenshot): JPEG is
+         several times lighter, so the page loads faster */
+      var keepPng = false;
+      if (type === "image/png"){
+        var px = ctx2.getImageData(0, 0, w, hgt).data;
+        for (var a = 3; a < px.length; a += 4){ if (px[a] < 250){ keepPng = true; break; } }
+      }
+      var outType = keepPng ? "image/png" : "image/jpeg";
       return new Promise(function(resolve){
         canvas.toBlob(function(blob){
           /* keep the original if we somehow made it bigger */

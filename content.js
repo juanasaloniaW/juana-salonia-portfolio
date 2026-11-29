@@ -190,13 +190,22 @@
     tModal.querySelector(".testimonial-modal-close").focus();
   }
 
+  function showCmsPhoto(img, url){
+    if (!img) return;
+    var reveal = function(){ img.classList.remove("cms-pending"); };
+    if (!url || img.getAttribute("src") === url) return reveal();
+    img.addEventListener("load", reveal, { once: true });
+    img.addEventListener("error", reveal, { once: true });
+    img.src = url;
+  }
+
   function renderSettings(s){
     var S = function(k){ return pick(s, k); };
-    /* landing photos chosen in the admin (empty = keep the ones in the HTML) */
-    var heroImg = $("#hero .hero-photo-full img");
-    if (heroImg && s.hero_image) heroImg.src = s.hero_image;
-    var homePhoto = $("#about .about-simple-photo img");
-    if (homePhoto && s.home_about_image) homePhoto.src = s.home_about_image;
+    /* landing photos chosen in the admin (empty = keep the ones in the HTML).
+       They start hidden (.cms-pending) so a stale photo from the HTML never
+       flashes before the admin's one; shown as soon as the right one is in. */
+    showCmsPhoto($("#hero .hero-photo-full img"), s.hero_image);
+    showCmsPhoto($("#about .about-simple-photo img"), s.home_about_image);
 
     /* landing About blurb */
     var home = document.querySelector("#about .about-simple-copy p");

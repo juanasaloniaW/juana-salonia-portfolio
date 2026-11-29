@@ -205,6 +205,12 @@ p{ margin: 0; }
   text-align: left; padding: clamp(2rem,6vw,4rem) var(--side-pad);
 }
 .hero-photo-full{ position: absolute; inset: 0; z-index: 0; }
+/* landing photos set from the admin: hidden until content.js confirms the
+   right one (no flash of an outdated photo); shown after 3s regardless, so
+   the page never stays without them if the database is unreachable */
+.cms-pending{ opacity: 0; animation: cms-reveal .4s ease 3s forwards; }
+@keyframes cms-reveal{ to{ opacity: 1; } }
+.hero-photo-full img, .about-simple-photo img{ transition: opacity .4s ease; }
 /* she stands at the bottom of the frame, so anchor the crop to the bottom */
 .hero-photo-full img{ width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
 .hero-scrim{
