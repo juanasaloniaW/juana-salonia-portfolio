@@ -27,8 +27,8 @@
         { k: "role", l: "Mi rol (corto)", t: "text" },
         { k: "role_es", l: "Mi rol (Español)", t: "text" },
         { k: "gallery", l: "Galería de fotos", t: "gallery", frame: true, hint: "Arman el collage de la página del trabajo, en este orden y después de la foto de portada. Podés subir varias juntas: se abre el recuadro para acomodar cada una, y se achican solas." },
-        { k: "drive_url", l: "Link a la galería completa (Drive)", t: "text", hint: "Opcional: aparece como enlace \"Gallery\" en los datos del proyecto." },
-        { k: "link_url", l: "Enlace del botón (sitio, podcast, etc.)", t: "text", hint: "Opcional: pegá la URL completa (https://...). Si lo dejás vacío, el botón no aparece." },
+        { k: "drive_url", l: "Link a la galería completa (Drive)", t: "text", url: true, hint: "Opcional: aparece como enlace \"Gallery\" en los datos del proyecto." },
+        { k: "link_url", l: "Enlace del botón (sitio, podcast, etc.)", t: "text", url: true, hint: "Opcional: pegá la URL completa (https://...). Si lo dejás vacío, el botón no aparece." },
         { k: "link_label", l: "Texto del botón", t: "select", options: [["site", "Ver sitio"], ["podcast", "Ver podcast"], ["more", "Ver más"]] },
         { k: "context", l: "Contexto", t: "textarea", hint: "Para separar en párrafos, dejá una línea en blanco entre uno y otro." },
         { k: "context_es", l: "Contexto (Español)", t: "textarea" },
@@ -67,7 +67,7 @@
       fields: [
         { k: "name", l: "Nombre de la marca", t: "text", req: true, hint: "No se ve en la página: lo leen los buscadores y los lectores de pantalla." },
         { k: "logo_url", l: "Logo", t: "image", logo: "cream", hint: "Subí el logo como lo tengas (PNG, JPG o SVG; mejor con fondo transparente o liso). Se pasa solo al color crema del footer, se recorta y toma el mismo tamaño que el resto." },
-        { k: "link_url", l: "Enlace a su página", t: "text", hint: "Opcional: pegá la URL completa (https://...). Al hacer clic en el logo se abre en otra pestaña." },
+        { k: "link_url", l: "Enlace a su página", t: "text", url: true, hint: "Opcional: pegá la URL completa (https://...). Al hacer clic en el logo se abre en otra pestaña." },
         { k: "size", l: "Tamaño", t: "select", options: [["0.85", "Un poco más chico"], ["1.15", "Un poco más grande"], ["1", "Normal"]], hint: "Por si algún logo queda visualmente más grande o más chico que los demás." }
       ] }
   };
@@ -94,8 +94,8 @@
       { k: "school_es", l: "Universidad (Español)", t: "text" },
       { k: "about_photos", l: "Fotos del carrusel", t: "gallery", hint: "Se muestran en este orden. Mejor fotos verticales." } ] },
     { group: "Contacto", fields: [
-      { k: "linkedin", l: "LinkedIn (URL completa)", t: "text" },
-      { k: "whatsapp_channel", l: "Canal de WhatsApp (URL completa)", t: "text", hint: "El canal de búsquedas laborales. Aparece en la página de Contact." } ] }
+      { k: "linkedin", l: "LinkedIn (URL completa)", t: "text", url: true },
+      { k: "whatsapp_channel", l: "Canal de WhatsApp (URL completa)", t: "text", url: true, hint: "El canal de búsquedas laborales. Aparece en la página de Contact." } ] }
   ];
 
   /* ---------- helpers ---------- */
@@ -115,41 +115,55 @@
 
   /* Prepares photos before upload: longest side <= 2800px (sharp on large and
      retina screens, even when a portrait photo fills a wide collage tile),
-     JPEG ~86%. PNGs stay PNG (logos need transparency) but are resized too.
-     Any other photo the browser can open (e.g. iPhone HEIC on Safari) becomes
-     a JPEG, since most browsers can't show HEIC; one it can't open is refused
-     with a clear message instead of going up unreadable. SVG/GIF go up as is. */
-  var MAX_SIDE = 2800;
+     JPEG ~86%, or PNG when there is transparency (logos).
+     Every image is redrawn, never sent as it came from the phone: that drops
+     the hidden data photos carry (GPS location, camera) and guarantees that
+     what goes up really is an image. SVG becomes PNG, HEIC becomes JPEG when
+     the browser can open it; anything else is refused with a clear message. */
+  var MAX_SIDE = 2800, MAX_MB = 40;
   function isHeic(file){ return /hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name); }
+  function openSvg(file){
+    return new Promise(function(resolve, reject){
+      var im = new Image(), src = URL.createObjectURL(file);
+      im.onload = function(){
+        var w = im.naturalWidth || 600, hgt = im.naturalHeight || 300, k = 1200 / Math.max(w, hgt);
+        var cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(hgt * k));
+        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(src); resolve(cv);
+      };
+      im.onerror = function(){ URL.revokeObjectURL(src); reject(new Error("no se pudo leer")); };
+      im.src = src;
+    });
+  }
   function compress(file){
-    var type = file.type;
-    if (type === "image/svg+xml" || type === "image/gif") return Promise.resolve(file);
-    return createImageBitmap(file, { imageOrientation: "from-image" }).catch(function(){
-      if (isHeic(file)) throw new Error("\"" + file.name + "\" está en formato HEIC (iPhone) y este navegador no puede leerlo. Exportala como JPG (o en el iPhone: Ajustes → Cámara → Formatos → Más compatible) y subila de nuevo.");
-      return null;
+    if (file.size > MAX_MB * 1048576) return Promise.reject(new Error("\"" + file.name + "\" pesa más de " + MAX_MB + " MB. Subila en un tamaño menor."));
+    var opened = file.type === "image/svg+xml" ? openSvg(file)
+      : /^image\//.test(file.type) || isHeic(file) ? createImageBitmap(file, { imageOrientation: "from-image" })
+      : Promise.reject(new Error("no es una imagen"));
+    return opened.catch(function(){
+      throw new Error(isHeic(file)
+        ? "\"" + file.name + "\" está en formato HEIC (iPhone) y este navegador no puede leerlo. Exportala como JPG (o en el iPhone: Ajustes → Cámara → Formatos → Más compatible) y subila de nuevo."
+        : "\"" + file.name + "\" no es una imagen válida. Usá JPG, PNG o WebP.");
     }).then(function(bmp){
-      if (!bmp) return file;
       var scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
-      var w = Math.round(bmp.width * scale), hgt = Math.round(bmp.height * scale);
+      var w = Math.max(1, Math.round(bmp.width * scale)), hgt = Math.max(1, Math.round(bmp.height * scale));
       var canvas = document.createElement("canvas");
       canvas.width = w; canvas.height = hgt;
       var ctx2 = canvas.getContext("2d");
       ctx2.drawImage(bmp, 0, 0, w, hgt);
-      /* a PNG with no transparency is a photo (often a screenshot): JPEG is
+      /* no transparency means it's a photo (often a screenshot): JPEG is
          several times lighter, so the page loads faster */
       var keepPng = false;
-      if (type === "image/png"){
+      if (file.type !== "image/jpeg"){
         var px = ctx2.getImageData(0, 0, w, hgt).data;
         for (var a = 3; a < px.length; a += 4){ if (px[a] < 250){ keepPng = true; break; } }
       }
       var outType = keepPng ? "image/png" : "image/jpeg";
-      return new Promise(function(resolve){
+      return new Promise(function(resolve, reject){
         canvas.toBlob(function(blob){
-          /* keep the original if we somehow made it bigger */
-          var standard = type === "image/jpeg" || type === "image/png" || type === "image/webp";
-          if (!blob || (standard && scale === 1 && blob.size >= file.size)) return resolve(file);
-          var ext = outType === "image/png" ? ".png" : ".jpg";
-          resolve(new File([blob], file.name.replace(/\.[^.]+$/, "") + ext, { type: outType }));
+          if (!blob) return reject(new Error("no se pudo preparar \"" + file.name + "\""));
+          resolve(new File([blob], file.name.replace(/\.[^.]+$/, "") + (keepPng ? ".png" : ".jpg"), { type: outType }));
         }, outType, 0.86);
       });
     });
@@ -290,7 +304,11 @@
 
     if (f.t === "text"){
       var i = h("input", { type: "text", id: id, value: value || "" }); i.value = value || "";
-      wrap.appendChild(i); get = function(){ return i.value.trim(); };
+      wrap.appendChild(i); get = function(){
+        var v = i.value.trim();
+        /* links always end up as a normal web address */
+        return f.url && v && !/^https?:\/\//i.test(v) ? "https://" + v : v;
+      };
     } else if (f.t === "textarea"){
       var ta = h("textarea", { id: id, rows: f.rows || 5 }); ta.value = value || "";
       wrap.appendChild(ta); get = function(){ return ta.value.trim(); };
@@ -552,9 +570,39 @@
     sb.auth.signOut().then(function(){ location.replace("login.html"); });
   });
 
+  /* ---------- session ----------
+     Closes the panel after an hour without use, in case it's left open on a
+     shared computer. The time is shared between tabs; login.js and reset.js
+     restart it. The database checks the account on every save regardless. */
+  var IDLE_MS = 60 * 60 * 1000, IDLE_KEY = "admin-last-active", lastMark = 0;
+  function markActive(){
+    if (Date.now() - lastMark < 15000) return;
+    lastMark = Date.now();
+    try { localStorage.setItem(IDLE_KEY, String(lastMark)); } catch (e) {}
+  }
+  function isIdle(){
+    try { var t = +localStorage.getItem(IDLE_KEY); return !!t && Date.now() - t > IDLE_MS; } catch (e) { return false; }
+  }
+  function leave(){ location.replace("login.html"); }
+  function closeIfIdle(){
+    if (!isIdle()) return false;
+    sb.auth.signOut({ scope: "local" }).then(leave, leave);
+    return true;
+  }
+
   sb.auth.getSession().then(function(r){
-    if (!r.data.session){ location.replace("login.html"); return; }
+    if (!r.data.session){ leave(); return; }
+    if (closeIfIdle()) return;
+    markActive();
+    ["pointerdown", "keydown", "input"].forEach(function(ev){
+      document.addEventListener(ev, function(){ if (!closeIfIdle()) markActive(); }, true);
+    });
+    setInterval(closeIfIdle, 60000);
     show("works");
+    /* ask the server too: a session closed elsewhere (password change) ends here */
+    sb.auth.getUser().then(function(u){
+      if (u.error && (u.error.status === 401 || u.error.status === 403)) sb.auth.signOut({ scope: "local" }).then(leave, leave);
+    });
   });
-  sb.auth.onAuthStateChange(function(ev){ if (ev === "SIGNED_OUT") location.replace("login.html"); });
+  sb.auth.onAuthStateChange(function(ev){ if (ev === "SIGNED_OUT") leave(); });
 })();

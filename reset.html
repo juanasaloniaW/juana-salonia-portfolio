@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ribelutggxitwiwopgua.supabase.co; connect-src https://ribelutggxitwiwopgua.supabase.co; form-action 'self'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="guard.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Cambiar contraseña | Juana Salonia</title>
@@ -24,15 +27,15 @@
 
     <p class="msg" id="checking">Verificando el enlace…</p>
 
-    <form id="resetForm" novalidate hidden>
+    <form id="resetForm" method="post" novalidate hidden>
       <div class="field">
         <label for="pw1">Nueva contraseña</label>
-        <input type="password" id="pw1" autocomplete="new-password" minlength="8" required>
-        <p class="hint">Mínimo 8 caracteres.</p>
+        <input type="password" id="pw1" autocomplete="new-password" minlength="12" required>
+        <p class="hint">Mínimo 12 caracteres, y que no uses en ningún otro sitio.</p>
       </div>
       <div class="field">
         <label for="pw2">Repetila</label>
-        <input type="password" id="pw2" autocomplete="new-password" minlength="8" required>
+        <input type="password" id="pw2" autocomplete="new-password" minlength="12" required>
       </div>
       <button class="btn" type="submit" id="saveBtn">Guardar contraseña</button>
       <p class="msg" id="msg" role="alert"></p>
@@ -47,45 +50,6 @@
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script>
-<script>
-(function(){
-  var cfg = window.SITE_CONFIG;
-  var checking = document.getElementById("checking"), form = document.getElementById("resetForm"),
-      invalid = document.getElementById("invalid"), msg = document.getElementById("msg");
-  if (!cfg || cfg.SUPABASE_URL.indexOf("YOUR_") === 0){ checking.textContent = "Falta configurar Supabase en config.js."; return; }
-  var sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
-
-  var shown = false;
-  function showForm(){ if (shown) return; shown = true; checking.hidden = true; invalid.hidden = true; form.hidden = false; document.getElementById("pw1").focus(); }
-  function showInvalid(){ if (shown) return; checking.hidden = true; invalid.hidden = false; }
-
-  /* A recovery link (or an already logged-in Juana coming from the panel) gives us a session. */
-  sb.auth.onAuthStateChange(function(ev, session){
-    if (ev === "PASSWORD_RECOVERY" || (session && ev === "SIGNED_IN")) showForm();
-  });
-  setTimeout(function(){
-    sb.auth.getSession().then(function(r){ if (r.data.session) showForm(); else showInvalid(); });
-  }, 1200);
-
-  form.addEventListener("submit", function(e){
-    e.preventDefault();
-    var a = document.getElementById("pw1").value, b = document.getElementById("pw2").value;
-    msg.className = "msg err";
-    if (a.length < 8){ msg.textContent = "La contraseña tiene que tener al menos 8 caracteres."; return; }
-    if (a !== b){ msg.textContent = "Las dos contraseñas no coinciden."; return; }
-    var btn = document.getElementById("saveBtn"); btn.disabled = true;
-    sb.auth.updateUser({ password: a }).then(function(r){
-      btn.disabled = false;
-      if (r.error){
-        msg.textContent = /same|different/i.test(r.error.message) ? "Elegí una contraseña distinta de la actual." : "No se pudo guardar: " + r.error.message;
-        return;
-      }
-      msg.className = "msg ok";
-      msg.textContent = "Contraseña actualizada ✓ Te llevamos al panel…";
-      setTimeout(function(){ location.replace("admin.html"); }, 1500);
-    });
-  });
-})();
-</script>
+<script src="reset.js?v=1"></script>
 </body>
 </html>

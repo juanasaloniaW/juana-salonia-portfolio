@@ -19,3 +19,6 @@ _serve.ps1
 # Illustrator temp files
 ~ai-*.tmp
 *.tmp
+
+# database scripts: kept on this computer, never published with the site
+supabase/

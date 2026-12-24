@@ -7,7 +7,10 @@
   "use strict";
   var cfg = window.SITE_CONFIG;
   if (!cfg || !cfg.SUPABASE_URL || cfg.SUPABASE_URL.indexOf("YOUR_") === 0 || !window.supabase) return;
-  var sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  var sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
+    /* the public site only reads: never load or send the admin session here */
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+  });
 
   function lang(){ return window.I18N ? window.I18N.lang : "en"; }
   function t(s){ return window.I18N ? window.I18N.t(s) : s; }

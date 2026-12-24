@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ribelutggxitwiwopgua.supabase.co; connect-src https://ribelutggxitwiwopgua.supabase.co; form-action 'self'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="guard.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Ingresar | Juana Salonia</title>
@@ -18,7 +21,7 @@
 </head>
 <body>
 <main class="login-wrap">
-  <form class="login-card" id="loginForm" novalidate>
+  <form class="login-card" id="loginForm" method="post" novalidate>
     <p class="mono">Panel de administración</p>
     <h1>Ingresar</h1>
     <div class="field">
@@ -37,59 +40,6 @@
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script>
-<script>
-(function(){
-  var cfg = window.SITE_CONFIG;
-  var msg = document.getElementById("msg");
-  if (!cfg || cfg.SUPABASE_URL.indexOf("YOUR_") === 0){
-    msg.className = "msg err";
-    msg.textContent = "Falta configurar Supabase en config.js.";
-    return;
-  }
-  var sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
-  sb.auth.getSession().then(function(r){ if (r.data.session) location.replace("admin.html"); });
-
-  document.getElementById("loginForm").addEventListener("submit", function(e){
-    e.preventDefault();
-    var btn = document.getElementById("loginBtn");
-    btn.disabled = true; msg.className = "msg"; msg.textContent = "";
-    sb.auth.signInWithPassword({
-      email: document.getElementById("email").value.trim(),
-      password: document.getElementById("password").value
-    }).then(function(r){
-      if (r.error){
-        btn.disabled = false;
-        msg.className = "msg err";
-        msg.textContent = "Email o contraseña incorrectos.";
-        return;
-      }
-      location.replace("admin.html");
-    });
-  });
-
-  /* password recovery: sends a link to reset.html */
-  document.getElementById("forgotBtn").addEventListener("click", function(){
-    var email = document.getElementById("email").value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-      msg.className = "msg err";
-      msg.textContent = "Escribí tu email arriba y volvé a tocar \"¿Olvidaste tu contraseña?\".";
-      document.getElementById("email").focus();
-      return;
-    }
-    var btn = this; btn.disabled = true;
-    sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname.replace(/[^/]*$/, "") + "reset.html" }).then(function(r){
-      btn.disabled = false;
-      if (r.error && r.error.status === 429){
-        msg.className = "msg err";
-        msg.textContent = "Ya pediste un enlace hace poco. Esperá unos minutos y probá de nuevo.";
-        return;
-      }
-      /* same message whether or not the email exists, so nobody can probe which emails have access */
-      msg.className = "msg ok";
-      msg.textContent = "Si ese email tiene acceso, te enviamos un enlace para cambiar la contraseña. Revisá también spam.";
-    });
-  });
-})();
-</script>
+<script src="login.js?v=1"></script>
 </body>
 </html>

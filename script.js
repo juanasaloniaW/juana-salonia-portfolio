@@ -264,7 +264,7 @@
           thanks.scrollIntoView({ behavior: "smooth", block: "center" });
           thanks.focus({ preventScroll: true });
         }).catch(function(){
-          say("Something went wrong. Please try again or email directly.", false);
+          say("Something went wrong. Please try again in a few minutes.", false);
         }).then(function(){ cfSubmit.disabled = false; });
     });
 

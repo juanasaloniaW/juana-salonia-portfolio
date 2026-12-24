@@ -85,7 +85,7 @@
       "En breve te respondo. ¡Qué lindo poder conocer tu idea y ver qué podemos hacer juntos!",
     "Back to home": "Volver al inicio", "Send another message →": "Enviar otro mensaje →",
     "Please fill in your name, a valid email and a message.": "Completa tu nombre, un email válido y un mensaje.",
-    "Something went wrong. Please try again or email directly.": "Algo salió mal. Inténtalo de nuevo o escribe directamente por email.",
+    "Something went wrong. Please try again in a few minutes.": "Algo salió mal. Inténtalo de nuevo en unos minutos.",
 
     /* 404 */
     "404": "404", "This page took": "Esta página se perdió", "a wrong turn.": "en el camino.",
